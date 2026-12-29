@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Era de Imperios II — Edición Nostalgia (Rust Backend)</title>
+<title>Era de Imperios II v2.1 — Edición Nostalgia (Rust Backend)</title>
 <style>
   :root {
     --wood-dark: #2c1e14;
@@ -212,8 +212,11 @@
     <div class="res-item" title="Población">👥 <span class="val" id="resPop">3/10</span></div>
   </div>
   <div class="top-center">
+    <span style="background:#3a2718;border:1px solid #8a6933;color:#ffd97d;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;">v2.1</span>
     <div id="ageBadge">Alta Edad Media</div>
     <span id="clockDisplay" style="color:#cbb68e;font-weight:600;">00:00</span>
+    <button class="top-btn" id="btnPause" title="Pausar / Reanudar (Espacio)">⏸️</button>
+    <button class="top-btn" id="btnSpeed" title="Cambiar velocidad de juego (1x / 2x)">⏩ 1x</button>
   </div>
   <div class="top-right">
     <span id="rustStatus" class="offline" title="Pulsa para comprobar conexión con tu servidor Rust en http://localhost:3000">🔴 Rust Offline</span>
@@ -257,7 +260,7 @@
 <!-- Modal Inicio -->
 <div class="modal-overlay" id="startModal">
   <div class="modal-card">
-    <h1>⚔️ Era de Imperios II</h1>
+    <h1>⚔️ Era de Imperios II <span style='font-size:15px;color:#e2b857;vertical-align:middle;'>v2.1</span></h1>
     <p>Edición Nostalgia — Conectada a tu backend local en <b>Rust + Axum</b> (<code>localhost:3000</code>).</p>
     <div class="diff-row">
       <button class="diff-btn" data-diff="easy">Fácil</button>
@@ -413,6 +416,8 @@
   // =========================================================
   let canvas, ctx, miniCanvas, miniCtx, fogCanvas, fogCtx;
   let running = false;
+  let paused = false;
+  let gameSpeed = 1;
   let gameOver = false;
   let gameTime = 0;
   let difficulty = 'normal';
@@ -2588,12 +2593,27 @@
     const dt = (Number.isFinite(rawDt) && rawDt > 0) ? Math.min(rawDt, 0.05) : 0.016;
 
     if (running) {
-      update(dt);
+      if (!paused) {
+        update(dt * gameSpeed);
+        uiAcc += dt;
+        if (uiAcc >= 0.25) {
+          uiAcc = 0;
+          updateUI();
+        }
+      }
       render();
-      uiAcc += dt;
-      if (uiAcc >= 0.25) {
-        uiAcc = 0;
-        updateUI();
+      if (paused) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(0,0,0,0.45)';
+        ctx.fillRect(0, 0, cam.w, cam.h);
+        ctx.fillStyle = '#ffd97d';
+        ctx.font = 'bold 34px Segoe UI, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('⏸️ PARTIDA EN PAUSA', cam.w / 2, cam.h / 2);
+        ctx.font = '15px Segoe UI, sans-serif';
+        ctx.fillStyle = '#f0e2c4';
+        ctx.fillText('Pulsa Espacio o el botón ▶️ para continuar', cam.w / 2, cam.h / 2 + 30);
+        ctx.restore();
       }
     }
     requestAnimationFrame(loop);
@@ -2612,6 +2632,10 @@
     resize();
     initMap();
     running = true;
+    paused = false;
+    gameSpeed = 1;
+    document.getElementById('btnPause').textContent = '⏸️';
+    document.getElementById('btnSpeed').textContent = '⏩ 1x';
     sfxHorn();
     showToast('⚔️ ¡Construye tu imperio y derrota al Imperio Rojo!');
   }
@@ -2643,6 +2667,22 @@
     document.getElementById('btnSound').addEventListener('click', (e) => {
       soundEnabled = !soundEnabled;
       e.target.textContent = soundEnabled ? '🔊' : '🔇';
+    });
+
+    const togglePause = () => {
+      if (!running || gameOver) return;
+      paused = !paused;
+      document.getElementById('btnPause').textContent = paused ? '▶️' : '⏸️';
+      showToast(paused ? '⏸️ Partida en pausa' : '▶️ Partida reanudada');
+    };
+    document.getElementById('btnPause').addEventListener('click', togglePause);
+
+    document.getElementById('btnSpeed').addEventListener('click', (e) => {
+      if (!running || gameOver) return;
+      gameSpeed = gameSpeed === 1 ? 2 : 1;
+      e.target.textContent = gameSpeed === 2 ? '⏩ 2x' : '⏩ 1x';
+      showToast(gameSpeed === 2 ? '⏩ Velocidad x2 activada' : '⏩ Velocidad normal (x1)');
+      sfxClick();
     });
 
     document.getElementById('btnIdleVil').addEventListener('click', () => {
@@ -2731,7 +2771,10 @@
           applyCheat(cheatInput.value);
           cheatInput.value = '';
           cheatBar.style.display = 'none';
-        } else if (e.key === 'Escape') {
+        } else if (e.code === 'Space') {
+        e.preventDefault();
+        togglePause();
+      } else if (e.key === 'Escape') {
           cheatBar.style.display = 'none';
           document.getElementById('saveModal').style.display = 'none';
         }
@@ -2772,4 +2815,3 @@
 </script>
 </body>
 </html>
-
