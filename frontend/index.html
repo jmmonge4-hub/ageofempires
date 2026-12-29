@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -305,7 +305,9 @@
   // =========================================================
   // CONFIGURACIÓN Y CONEXIÓN CON BACKEND RUST (localhost:3000)
   // =========================================================
-  const API_URL = 'http://localhost:3000';
+  const API_URL = (window.location.hostname === 'localhost' || window.location.protocol === 'file:')
+    ? 'http://localhost:3000'
+    : 'https://imperios-backend-rust.onrender.com';
   let rustOnline = false;
   let saveModalMode = 'save';
 
@@ -2770,3 +2772,4 @@
 </script>
 </body>
 </html>
+
