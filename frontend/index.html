@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -219,7 +219,7 @@
     <button class="top-btn" id="btnSpeed" title="Cambiar velocidad de juego (1x / 2x)">⏩ 1x</button>
   </div>
   <div class="top-right">
-    <span id="rustStatus" class="offline" title="Pulsa para comprobar conexión con tu servidor Rust en http://localhost:3000">🔴 Rust Offline</span>
+    <span id="rustStatus" class="offline" title="Pulsa para comprobar conexión con tu servidor Rust en Render">🔴 Rust Offline</span>
     <button class="top-btn save-btn" id="btnOpenSave" title="Guardar partida en tu servidor Rust">💾 Guardar</button>
     <button class="top-btn load-btn" id="btnOpenLoad" title="Cargar partida desde tu servidor Rust">📂 Cargar</button>
     <button class="top-btn" id="btnIdleVil" title="Seleccionar aldeano inactivo (.)">👷 Inactivo (<span id="idleCount">0</span>)</button>
@@ -292,7 +292,7 @@
 <div class="modal-overlay" id="saveModal">
   <div class="modal-card" style="max-width:420px;">
     <h1 id="saveModalTitle" style="font-size:22px;">💾 Guardar en Rust</h1>
-    <p id="saveModalDesc" style="margin-bottom:8px;">Nombre de la partida para guardar en <code>http://localhost:3000</code>:</p>
+    <p id="saveModalDesc" style="margin-bottom:8px;">Nombre de la partida para guardar en <code>https://imperios-backend-rust.onrender.com</code>:</p>
     <input id="saveSlotInput" class="save-input" type="text" value="mi-imperio" placeholder="Ej: partida1" />
     <div class="modal-actions">
       <button class="primary-btn" id="btnConfirmSaveLoad" style="padding:8px 20px;font-size:14px;">Confirmar</button>
@@ -308,9 +308,7 @@
   // =========================================================
   // CONFIGURACIÓN Y CONEXIÓN CON BACKEND RUST (localhost:3000)
   // =========================================================
-  const API_URL = (window.location.hostname === 'localhost' || window.location.protocol === 'file:')
-    ? 'http://localhost:3000'
-    : 'https://imperios-backend-rust.onrender.com';
+  const API_URL = 'https://imperios-backend-rust.onrender.com';
   let rustOnline = false;
   let saveModalMode = 'save';
 
@@ -2699,7 +2697,7 @@
     setInterval(checkRustHealth, 10000);
     document.getElementById('rustStatus').addEventListener('click', async () => {
       const ok = await checkRustHealth();
-      showToast(ok ? '🟢 Conectado a tu servidor Rust en localhost:3000' : '🔴 Servidor Rust no detectado. Ejecuta "cargo run" en backend/');
+      showToast(ok ? '🟢 Conectado a tu servidor Rust en Render' : '🔴 Servidor Rust no detectado. Ejecuta "cargo run" en backend/');
     });
 
     const openSaveModal = (mode) => {
@@ -2815,3 +2813,4 @@
 </script>
 </body>
 </html>
+
