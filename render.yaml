@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: imperios-backend-rust
+    runtime: rust
+    plan: free
+    rootDir: backend
+    buildCommand: cargo build --release
+    startCommand: ./target/release/imperios-backend
+
+  - type: web
+    name: imperios-frontend
+    runtime: static
+    rootDir: frontend
+    staticPublishPath: .
